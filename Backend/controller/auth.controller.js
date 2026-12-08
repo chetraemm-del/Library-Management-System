@@ -61,13 +61,18 @@ exports.signin = async (req, res, next) => {
     const cookieDomain = process.env.COOKIE_DOMAIN?.trim();
     const cookieSameSite = process.env.COOKIE_SAMESITE?.trim() || "Lax";
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: Number(process.env.COOKIE_EXPIRE || 1) * 24 * 60 * 60 * 1000,
-      domain: cookieDomain || "localhost",
-      sameSite: cookieSameSite,
-    });
+    
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    maxAge: Number(process.env.COOKIE_EXPIRE || 1) * 24 * 60 * 60 * 1000,
+};
+
+res.cookie("token", token, cookieOptions);
+
     res.status(200).json({
       success: true,
       result: {
@@ -93,13 +98,15 @@ exports.signout = async (req, res, next) => {
         const cookieDomain = process.env.COOKIE_DOMAIN?.trim();
         const cookieSameSite = process.env.COOKIE_SAMESITE?.trim() || "Lax";
 
-        res.clearCookie('token', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            maxAge: Number(process.env.COOKIE_EXPIRE || 1) * 24 * 60 * 60 * 1000,
-            domain: cookieDomain || "localhost",
-            sameSite: cookieSameSite
-        })
+        
+const isProduction = process.env.NODE_ENV === "production";
+
+res.clearCookie("token", {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+});
+
 
 
         res.status(200).json({
