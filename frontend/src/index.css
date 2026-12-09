@@ -5,3 +5,66 @@
 body{
     font-family: "Kantumruy Pro", sans-serif;
 }
+
+html,
+body,
+#root {
+    min-width: 320px;
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    overflow-x: hidden;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+@media (max-width: 639px) {
+    button,
+    [role="button"] {
+        min-height: 40px;
+    }
+
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+        font-size: 16px;
+    }
+
+    .overflow-x-auto {
+        overscroll-behavior-inline: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .overflow-x-auto table th:first-child,
+    .overflow-x-auto table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        background: white;
+    }
+
+    .overflow-x-auto table thead th:first-child {
+        background: #faf9fe;
+    }
+
+    .dropdown-content {
+        position: fixed;
+        right: 12px;
+        left: 12px;
+        width: auto;
+    }
+}

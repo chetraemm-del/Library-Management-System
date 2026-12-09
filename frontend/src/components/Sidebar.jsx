@@ -14,7 +14,7 @@ import { TbReportAnalytics } from "react-icons/tb";
 import { IoLibrary } from "react-icons/io5";
 
 function Sidebar(props) {
-    const { isShowSidebar } = props;
+    const { isShowSidebar, onNavigate } = props;
 
     const menuClass = ({ isActive }) =>
         `group flex items-center gap-3 px-4 py-3 w-full rounded-xl text-sm transition-all duration-200 ${
@@ -63,28 +63,28 @@ function Sidebar(props) {
 
                 <ul className="space-y-2">
                     <li>
-                        <NavLink to="/" end className={menuClass}>
+                        <NavLink to="/" end className={menuClass} onClick={onNavigate}>
                             <AiFillHome className="text-xl" />
                             <span>Dashboard</span>
                         </NavLink>
                     </li>
 
                     <li>
-                        <NavLink to="/member" className={menuClass}>
+                        <NavLink to="/member" className={menuClass} onClick={onNavigate}>
                             <FaUserFriends className="text-lg" />
                             <span>Members</span>
                         </NavLink>
                     </li>
 
                     <li>
-                        <NavLink to="/category" className={menuClass}>
+                        <NavLink to="/category" className={menuClass} onClick={onNavigate}>
                             <MdCategory className="text-xl" />
                             <span>Categories</span>
                         </NavLink>
                     </li>
 
                     <li>
-                        <NavLink to="/book" className={menuClass}>
+                        <NavLink to="/book" className={menuClass} onClick={onNavigate}>
                             <FaBook className="text-lg" />
                             <span>Books</span>
                         </NavLink>
@@ -99,14 +99,14 @@ function Sidebar(props) {
 
                 <ul className="space-y-2">
                     <li>
-                        <NavLink to="/borrowing" className={menuClass}>
+                        <NavLink to="/borrowing" className={menuClass} onClick={onNavigate}>
                             <FaBookReader className="text-lg" />
                             <span>Borrowing</span>
                         </NavLink>
                     </li>
 
                     <li>
-                        <NavLink to="/return" className={menuClass}>
+                        <NavLink to="/return" className={menuClass} onClick={onNavigate}>
                             <FaUndoAlt className="text-lg" />
                             <span>Return Books</span>
                         </NavLink>
@@ -121,14 +121,14 @@ function Sidebar(props) {
 
                 <ul className="space-y-2">
                     <li>
-                        <NavLink to="/report" className={menuClass}>
+                        <NavLink to="/report" className={menuClass} onClick={onNavigate}>
                             <TbReportAnalytics className="text-xl" />
                             <span>Reports</span>
                         </NavLink>
                     </li>
 
                     <li>
-                        <NavLink to="/user" className={menuClass}>
+                        <NavLink to="/user" className={menuClass} onClick={onNavigate}>
                             <FaUser className="text-lg" />
                             <span>Users</span>
                         </NavLink>

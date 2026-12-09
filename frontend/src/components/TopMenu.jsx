@@ -21,6 +21,8 @@ function TopMenu(props) {
     const { data: user } = useCurrent();
     const { isloading, signout } = useSignout();
     const navigate = useNavigate();
+    const borrowingPath = user?.role === "librarian" ? "/librarian/borrowing" : "/borrowing";
+    const returnPath = user?.role === "librarian" ? "/librarian/return" : "/return";
 
     const handleSignout = async () => {
         const res = await signout();
@@ -32,17 +34,17 @@ function TopMenu(props) {
     };
 
     return (
-        <header className="sticky top-0 z-20 flex h-20 w-full items-center justify-between border-b border-violet-100/80 bg-white/90 backdrop-blur-xl px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-violet-100/80 bg-white/95 px-3 backdrop-blur-xl sm:h-20 sm:px-6 lg:px-8">
 
             <div className="flex items-center gap-4">
 
-                <button
+                {onShowSidebar && <button
                     onClick={onShowSidebar}
                     type="button"
-                    className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-100 bg-white text-[#38247c] shadow-sm transition-all hover:bg-violet-50 hover:border-violet-200 active:scale-95"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-100 bg-white text-[#38247c] shadow-sm transition-all hover:bg-violet-50 hover:border-violet-200 active:scale-95"
                 >
                     <Menu size={21} />
-                </button>
+                </button>}
 
                 <div className="hidden sm:block">
                     <div className="flex items-center gap-2">
@@ -63,7 +65,7 @@ function TopMenu(props) {
 
                 <div className="flex items-center gap-2">
                     <NavLink
-                        to="/borrowing"
+                        to={borrowingPath}
                         className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-700 px-3 sm:px-4 h-10 text-white text-sm font-semibold shadow-md shadow-purple-500/20 transition-all hover:shadow-lg hover:-translate-y-0.5"
                     >
                         <BookPlus size={18} />
@@ -73,7 +75,7 @@ function TopMenu(props) {
                     </NavLink>
 
                     <NavLink
-                        to="/return"
+                        to={returnPath}
                         className="flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 sm:px-4 h-10 text-violet-700 text-sm font-semibold transition-all hover:bg-violet-100 hover:-translate-y-0.5"
                     >
                         <BookCheck size={18} />
@@ -115,7 +117,7 @@ function TopMenu(props) {
 
                     <ul
                         tabIndex={0}
-                        className="dropdown-content menu z-50 mt-3 w-72 rounded-2xl border border-violet-100 bg-white p-3 shadow-xl shadow-indigo-900/10"
+                        className="dropdown-content menu z-50 mt-3 w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border border-violet-100 bg-white p-3 shadow-xl shadow-indigo-900/10"
                     >
 
                         <li className="mb-2 border-b border-slate-100 pb-3">

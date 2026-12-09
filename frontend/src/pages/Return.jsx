@@ -2,16 +2,24 @@
 import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import {
-  FaArrowLeft,
-  FaBook,
-  FaCalendarAlt,
-  FaCheck,
-  FaExchangeAlt,
-  FaSearch,
-  FaUndo,
-  FaUser,
-  FaTimes,
-} from "react-icons/fa";
+  ArrowLeft,
+  ArrowRight,
+  ArrowRightLeft,
+  BookOpen,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Search,
+  RotateCcw,
+  UserRound,
+  X,
+  AlertCircle,
+  Receipt,
+  Sparkles,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useBorrowing } from "../hooks/useBorrowing";
 import { useReturn } from "../hooks/useReturn";
@@ -34,20 +42,16 @@ const getBorrowingStatus = (borrowing) => {
   const status = (borrowing?.status || "borrowed").toLowerCase();
 
   if (status === "returned") return "returned";
-
   if (status === "overdue") return "overdue";
 
   const dueDate = borrowing?.dueDate ? new Date(borrowing.dueDate) : null;
+
   if (dueDate && !Number.isNaN(dueDate.getTime()) && dueDate < new Date()) {
     return "overdue";
   }
 
   return "borrowed";
 };
-
-/* =========================
-   MAIN PAGE
-========================= */
 
 function ReturnBorrowing() {
   const navigate = useNavigate();
@@ -82,7 +86,8 @@ function ReturnBorrowing() {
 
     return (borrowings || []).filter((borrowing) => {
       const memberName = borrowing?.member?.name || "";
-      const memberCode = borrowing?.member?.memberCode || borrowing?.member?.code || "";
+      const memberCode =
+        borrowing?.member?.memberCode || borrowing?.member?.code || "";
       const bookTitle = borrowing?.book?.title || "";
       const bookAuthor = borrowing?.book?.author || "";
       const borrowingId = borrowing?._id || borrowing?.id || "";
@@ -150,6 +155,7 @@ function ReturnBorrowing() {
 
       const refreshed = await getBorrowing();
       const list = refreshed?.borrowings || [];
+
       setBorrowings(
         list.filter((item) => (item?.status || "").toLowerCase() !== "returned")
       );
@@ -157,87 +163,68 @@ function ReturnBorrowing() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-3 sm:p-5">
+    <div className="min-h-screen bg-[#f8f7fc] px-3 py-5 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-7 flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-100 bg-white text-[#51427d] shadow-sm transition hover:border-violet-300 hover:bg-violet-50"
+          >
+            <ArrowLeft size={18} />
+          </button>
 
-      {/* =========================
-          PAGE HEADER
-      ========================= */}
-
-      <div className="mb-6 flex items-center gap-3">
-
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
-        >
-          <FaArrowLeft className="text-sm" />
-        </button>
-
-        <div>
-          <h1 className="text-xl font-bold text-slate-800 sm:text-2xl">
-            Return Books
-          </h1>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Manage active borrowing transactions and return books
-          </p>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight text-[#211d45]">
+                Return Books
+              </h1>
+              <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-violet-700">
+                Returns
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-slate-500">
+              Manage active borrowing transactions and return books
+            </p>
+          </div>
         </div>
 
-      </div>
+        <div className="overflow-hidden rounded-2xl border border-violet-100/80 bg-white shadow-[0_4px_20px_rgba(76,54,130,0.05)]">
+          <ReturnToolbar
+            search={search}
+            statusFilter={statusFilter}
+            onSearch={handleSearch}
+            onStatusChange={handleStatusFilter}
+          />
 
-      {/* =========================
-          MAIN CARD
-      ========================= */}
+          <BorrowingTable
+            borrowings={paginatedBorrowings}
+            isLoading={isBorrowingLoading || isReturning}
+            onReturn={handleOpenReturn}
+          />
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          {totalPages > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          )}
+        </div>
 
-        {/* Toolbar */}
-        <ReturnToolbar
-          search={search}
-          statusFilter={statusFilter}
-          onSearch={handleSearch}
-          onStatusChange={handleStatusFilter}
-        />
-
-        {/* Table */}
-        <BorrowingTable
-          borrowings={paginatedBorrowings}
-          isLoading={isBorrowingLoading || isReturning}
-          onReturn={handleOpenReturn}
-        />
-
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
+        {isModalOpen && (
+          <ReturnModal
+            borrowing={selectedBorrowing}
+            isReturning={isReturning}
+            returnSummary={returnSummary}
+            onClose={handleCloseModal}
+            onConfirm={handleConfirmReturn}
           />
         )}
-
       </div>
-
-      {/* =========================
-          RETURN MODAL
-      ========================= */}
-
-      {isModalOpen && (
-        <ReturnModal
-          borrowing={selectedBorrowing}
-          isReturning={isReturning}
-          returnSummary={returnSummary}
-          onClose={handleCloseModal}
-          onConfirm={handleConfirmReturn}
-        />
-      )}
-
     </div>
   );
 }
-
-/* =========================================================
-   RETURN TOOLBAR
-========================================================= */
 
 function ReturnToolbar({
   search,
@@ -246,121 +233,89 @@ function ReturnToolbar({
   onStatusChange,
 }) {
   return (
-    <div className="border-b border-slate-100 p-5">
-
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-
-        {/* Title */}
+    <div className="border-b border-violet-50 p-5 sm:p-6">
+      <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <FaUndo className="text-sm" />
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+              <RotateCcw size={20} />
             </div>
-
-            <h2 className="font-semibold text-slate-800">
-              Active Borrowings
-            </h2>
+            <div>
+              <h2 className="font-semibold text-[#211d45]">
+                Active Borrowings
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-400">
+                Select a transaction to return a book
+              </p>
+            </div>
           </div>
-
-          <p className="mt-2 text-sm text-slate-400">
-            Select a borrowing transaction to return a book
-          </p>
         </div>
 
-        {/* Controls */}
         <div className="flex flex-col gap-3 sm:flex-row">
-
-          {/* Search */}
           <div className="relative">
-
-            <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400" />
-
+            <Search
+              size={17}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => onSearch(e.target.value)}
               placeholder="Search member or book..."
-              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white sm:w-64"
+              className="w-full rounded-xl border border-violet-100 bg-[#faf9fd] py-2.5 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100/60 sm:w-64"
             />
-
           </div>
 
-          {/* Status */}
           <select
             value={statusFilter}
             onChange={(e) => onStatusChange(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:bg-white"
+            className="rounded-xl border border-violet-100 bg-[#faf9fd] px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100/60"
           >
-            <option value="all">
-              All Status
-            </option>
-
-            <option value="borrowed">
-              Borrowed
-            </option>
-
-            <option value="overdue">
-              Overdue
-            </option>
+            <option value="all">All Status</option>
+            <option value="borrowed">Borrowed</option>
+            <option value="overdue">Overdue</option>
           </select>
-
         </div>
-
       </div>
     </div>
   );
 }
 
-/* =========================================================
-   BORROWING TABLE
-========================================================= */
-
-function BorrowingTable({
-  borrowings,
-  isLoading,
-  onReturn,
-}) {
+function BorrowingTable({ borrowings, isLoading, onReturn }) {
   return (
     <div className="overflow-x-auto">
-
       <table className="w-full min-w-[850px] text-left">
-
         <thead>
-          <tr className="border-b border-slate-100 bg-slate-50/70">
-
-            <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          <tr className="border-b border-violet-50 bg-[#faf9fd]">
+            <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Member
             </th>
-
-            <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Book
             </th>
-
-            <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Borrowed
             </th>
-
-            <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Due Date
             </th>
-
-            <th className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Status
             </th>
-
-            <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <th className="px-5 py-4 text-right text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Action
             </th>
-
           </tr>
         </thead>
 
         <tbody>
-
           {isLoading ? (
             <tr>
-              <td colSpan="6" className="py-14 text-center text-sm text-slate-500">
-                Loading borrowings...
+              <td colSpan="6" className="py-16 text-center">
+                <div className="flex items-center justify-center gap-2 text-sm text-slate-400">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-violet-200 border-t-violet-600" />
+                  Loading borrowings...
+                </div>
               </td>
             </tr>
           ) : borrowings.length > 0 ? (
@@ -372,21 +327,18 @@ function BorrowingTable({
               return (
                 <tr
                   key={borrowing?._id || borrowing?.id}
-                  className="border-b border-slate-100 transition hover:bg-slate-50 last:border-none"
+                  className="border-b border-slate-50 transition hover:bg-violet-50/30 last:border-none"
                 >
-
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-500">
-                        {(member.name || "U").charAt(0)}
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-sm font-bold text-violet-700">
+                        {(member.name || "U").charAt(0).toUpperCase()}
                       </div>
-
                       <div>
-                        <p className="text-sm font-medium text-slate-700">
+                        <p className="text-sm font-semibold text-[#30294f]">
                           {member.name || "Unknown member"}
                         </p>
-
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-slate-400">
                           {member.memberCode || member.code || "-"}
                         </p>
                       </div>
@@ -395,16 +347,14 @@ function BorrowingTable({
 
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
-                        <FaBook className="text-xs" />
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-violet-600">
+                        <BookOpen size={18} />
                       </div>
-
                       <div>
-                        <p className="text-sm font-medium text-slate-700">
+                        <p className="max-w-[210px] truncate text-sm font-semibold text-[#30294f]">
                           {book.title || "Unknown book"}
                         </p>
-
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-1 text-xs text-slate-400">
                           {book.author || "-"}
                         </p>
                       </div>
@@ -412,22 +362,30 @@ function BorrowingTable({
                   </td>
 
                   <td className="px-5 py-4">
-                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                      <FaCalendarAlt className="text-xs text-slate-300" />
+                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                      <CalendarDays size={15} className="text-violet-400" />
                       {formatDate(borrowing?.borrowDate)}
                     </div>
                   </td>
 
                   <td className="px-5 py-4">
-                    <span
-                      className={
+                    <div
+                      className={`flex items-center gap-2 text-sm ${
                         status === "overdue"
-                          ? "text-sm font-medium text-red-500"
-                          : "text-sm text-slate-600"
-                      }
+                          ? "font-semibold text-red-500"
+                          : "text-slate-500"
+                      }`}
                     >
+                      <CalendarDays
+                        size={15}
+                        className={
+                          status === "overdue"
+                            ? "text-red-400"
+                            : "text-violet-400"
+                        }
+                      />
                       {formatDate(borrowing?.dueDate)}
-                    </span>
+                    </div>
                   </td>
 
                   <td className="px-5 py-4">
@@ -438,9 +396,9 @@ function BorrowingTable({
                     <button
                       type="button"
                       onClick={() => onReturn(borrowing)}
-                      className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white"
+                      className="inline-flex items-center gap-2 rounded-xl border border-violet-100 bg-violet-50 px-3.5 py-2 text-xs font-semibold text-violet-700 transition hover:border-violet-600 hover:bg-violet-600 hover:text-white"
                     >
-                      <FaUndo />
+                      <RotateCcw size={14} />
                       Return
                     </button>
                   </td>
@@ -449,57 +407,45 @@ function BorrowingTable({
             })
           ) : (
             <tr>
-              <td
-                colSpan="6"
-                className="py-14 text-center"
-              >
-
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                  <FaExchangeAlt />
+              <td colSpan="6" className="py-16 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-300">
+                  <ArrowRightLeft size={25} />
                 </div>
-
-                <p className="mt-3 text-sm font-medium text-slate-600">
+                <p className="mt-4 text-sm font-semibold text-[#30294f]">
                   No borrowing transactions found
                 </p>
-
                 <p className="mt-1 text-xs text-slate-400">
                   Try changing your search or status filter.
                 </p>
-
               </td>
             </tr>
           )}
-
         </tbody>
-
       </table>
     </div>
   );
 }
-
-/* =========================================================
-   STATUS BADGE
-========================================================= */
 
 function StatusBadge({ status }) {
   const isOverdue = status === "overdue";
 
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
         isOverdue
-          ? "bg-red-50 text-red-500"
-          : "bg-blue-50 text-blue-600"
+          ? "bg-red-50 text-red-600"
+          : "bg-violet-50 text-violet-700"
       }`}
     >
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          isOverdue ? "bg-red-500" : "bg-violet-500"
+        }`}
+      />
       {status}
     </span>
   );
 }
-
-/* =========================================================
-   RETURN MODAL
-========================================================= */
 
 function ReturnModal({
   borrowing,
@@ -511,20 +457,16 @@ function ReturnModal({
   if (!borrowing) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white shadow-xl">
-        <div className="flex items-start justify-between border-b border-slate-100 p-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#211d45]/50 p-4 backdrop-blur-sm">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-violet-100 bg-white shadow-2xl shadow-violet-950/20">
+        <div className="flex items-start justify-between border-b border-violet-50 p-5 sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <FaUndo />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+              <RotateCcw size={20} />
             </div>
-
             <div>
-              <h2 className="font-semibold text-slate-800">
-                Return Book
-              </h2>
-
-              <p className="text-sm text-slate-400">
+              <h2 className="font-bold text-[#211d45]">Return Book</h2>
+              <p className="mt-1 text-xs text-slate-400">
                 Confirm this return transaction
               </p>
             </div>
@@ -533,41 +475,43 @@ function ReturnModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-violet-50 hover:text-violet-700"
           >
-            <FaTimes />
+            <X size={18} />
           </button>
         </div>
 
-        <div className="p-5">
-          <div className="rounded-xl bg-slate-50 p-4">
+        <div className="p-5 sm:p-6">
+          <div className="rounded-xl border border-violet-100 bg-[#faf9fd] p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm">
-                <FaUser />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+                <UserRound size={19} />
               </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Member</p>
-                <p className="text-sm font-semibold text-slate-700">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-slate-400">
+                  Member
+                </p>
+                <p className="mt-0.5 truncate text-sm font-semibold text-[#30294f]">
                   {borrowing.member?.name || "Unknown member"}
                 </p>
-                <p className="text-xs text-slate-400">
-                  {borrowing.member?.memberCode || borrowing.member?.code || "-"}
+                <p className="mt-0.5 text-xs text-slate-400">
+                  {borrowing.member?.memberCode ||
+                    borrowing.member?.code ||
+                    "-"}
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-3 border-t border-slate-200 pt-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white text-slate-500 shadow-sm">
-                <FaBook />
+            <div className="mt-4 flex items-center gap-3 border-t border-violet-100 pt-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-violet-700">
+                <BookOpen size={19} />
               </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Book</p>
-                <p className="text-sm font-semibold text-slate-700">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-slate-400">Book</p>
+                <p className="mt-0.5 truncate text-sm font-semibold text-[#30294f]">
                   {borrowing.book?.title || "Unknown book"}
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-400">
                   {borrowing.book?.author || "-"}
                 </p>
               </div>
@@ -575,28 +519,52 @@ function ReturnModal({
           </div>
 
           {returnSummary ? (
-            <div className="mt-4 rounded-lg border border-green-100 bg-green-50 p-3">
-              <p className="text-sm font-semibold text-green-700">Return completed</p>
-              <div className="mt-2 space-y-1 text-xs text-green-800">
-                <p>Returned on: {formatDate(returnSummary.returnedAt)}</p>
-                <p>Overdue days: {returnSummary.overdueDays}</p>
-                <p>Fine: ${Number(returnSummary.fine || 0).toFixed(2)}</p>
+            <div className="mt-5 overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50/70">
+              <div className="flex items-center gap-2 border-b border-emerald-100 px-4 py-3">
+                <CheckCircle2 size={18} className="text-emerald-600" />
+                <p className="text-sm font-bold text-emerald-700">
+                  Return completed
+                </p>
+              </div>
+
+              <div className="space-y-3 p-4">
+                <SummaryItem
+                  label="Returned On"
+                  value={formatDate(returnSummary.returnedAt)}
+                />
+                <SummaryItem
+                  label="Overdue Days"
+                  value={`${returnSummary.overdueDays} days`}
+                />
+                <div className="flex items-center justify-between border-t border-emerald-100 pt-3">
+                  <span className="text-sm font-medium text-emerald-700">
+                    Total Fine
+                  </span>
+                  <span className="text-lg font-bold text-emerald-700">
+                    ${Number(returnSummary.fine || 0).toFixed(2)}
+                  </span>
+                </div>
               </div>
             </div>
           ) : (
-            <div className="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-3">
-              <p className="text-xs leading-5 text-blue-700">
-                The return date, overdue days, fine, status, and book stock will be calculated by the backend.
+            <div className="mt-5 flex gap-3 rounded-xl border border-violet-100 bg-violet-50/70 p-4">
+              <AlertCircle
+                size={18}
+                className="mt-0.5 shrink-0 text-violet-600"
+              />
+              <p className="text-xs leading-relaxed text-violet-700">
+                The return date, overdue days, fine, status, and book stock will
+                be calculated by the backend.
               </p>
             </div>
           )}
         </div>
 
-        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 p-5 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 border-t border-violet-50 p-5 sm:flex-row sm:justify-end sm:p-6">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+            className="rounded-xl border border-violet-100 px-5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-violet-50 hover:text-violet-700"
           >
             {returnSummary ? "Close" : "Cancel"}
           </button>
@@ -606,9 +574,9 @@ function ReturnModal({
               type="button"
               onClick={onConfirm}
               disabled={isReturning}
-              className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-[#8065d5] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-violet-200 transition hover:shadow-lg hover:shadow-violet-200 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <FaCheck />
+              <Check size={17} />
               {isReturning ? "Processing..." : "Confirm Return"}
             </button>
           )}
@@ -618,30 +586,31 @@ function ReturnModal({
   );
 }
 
-/* =========================================================
-   PAGINATION
-========================================================= */
-
-function Pagination({
-  currentPage,
-  totalPages,
-  onPageChange,
-}) {
+function SummaryItem({ label, value }) {
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4">
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-xs text-emerald-600/80">{label}</span>
+      <span className="text-sm font-semibold text-emerald-800">{value}</span>
+    </div>
+  );
+}
 
+function Pagination({ currentPage, totalPages, onPageChange }) {
+  return (
+    <div className="flex flex-col gap-3 border-t border-violet-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-xs text-slate-400">
-        Page {currentPage} of {totalPages}
+        Page <span className="font-semibold text-[#30294f]">{currentPage}</span>{" "}
+        of <span className="font-semibold text-[#30294f]">{totalPages}</span>
       </p>
 
       <div className="flex items-center gap-2">
-
         <button
           type="button"
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-xl border border-violet-100 px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-violet-50 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
+          <ChevronLeft size={15} />
           Previous
         </button>
 
@@ -651,10 +620,10 @@ function Pagination({
               key={page}
               type="button"
               onClick={() => onPageChange(page)}
-              className={`hidden h-8 w-8 items-center justify-center rounded-lg text-xs font-medium sm:flex ${
+              className={`hidden h-9 w-9 items-center justify-center rounded-xl text-xs font-semibold transition sm:flex ${
                 currentPage === page
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-500 hover:bg-slate-100"
+                  ? "bg-violet-600 text-white shadow-md shadow-violet-200"
+                  : "text-slate-500 hover:bg-violet-50 hover:text-violet-700"
               }`}
             >
               {page}
@@ -666,11 +635,11 @@ function Pagination({
           type="button"
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex items-center gap-1.5 rounded-xl border border-violet-100 px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-violet-50 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Next
+          <ChevronRight size={15} />
         </button>
-
       </div>
     </div>
   );
