@@ -76,7 +76,7 @@ function User() {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-[#8065d5] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition hover:-translate-y-0.5 hover:shadow-violet-300 sm:w-fit"
+            className="flex w-full items-center justify-center gap-2 rounded-xl g-linear-to-r from-violet-600 to-[#8065d5] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition hover:-translate-y-0.5 hover:shadow-violet-300 sm:w-fit"
           >
             <Plus size={18} />
             Create User
@@ -132,7 +132,7 @@ function User() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left">
+            <table className="w-full min-w-175 text-left">
               <thead>
                 <tr className="bg-[#faf9fe]">
                   <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -176,7 +176,7 @@ function User() {
                               {user.username}
                             </p>
 
-                            <p className="mt-0.5 max-w-[220px] truncate text-xs text-slate-400">
+                            <p className="mt-0.5 max-w-55 truncate text-xs text-slate-400">
                               ID: {user._id}
                             </p>
                           </div>
@@ -322,7 +322,7 @@ function User() {
             <button
               type="submit"
               disabled={isCreating}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-[#8065d5] px-4 py-3 text-sm font-semibold text-white shadow-md shadow-violet-200 transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-violet-600 to-[#8065d5] px-4 py-3 text-sm font-semibold text-white shadow-md shadow-violet-200 transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isCreating ? (
                 <>
