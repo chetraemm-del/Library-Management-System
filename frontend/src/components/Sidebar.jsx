@@ -1,141 +1,170 @@
-import React, { useState } from "react";
-import { AiFillHome } from "react-icons/ai";
-import { FaBook, FaBookReader, FaCashRegister, FaUndoAlt, FaUserFriends } from "react-icons/fa";
-import { FaHandshakeSimple, FaUser } from "react-icons/fa6";
-import { GoChevronDown, GoReport } from "react-icons/go";
-import { IoBagHandle } from "react-icons/io5";
-import { MdCategory } from "react-icons/md";
-import { PiPackageFill } from "react-icons/pi";
-import { TbActivityHeartbeat, TbReportAnalytics } from "react-icons/tb";
+
+import React from "react";
 import { NavLink } from "react-router-dom";
+import { AiFillHome } from "react-icons/ai";
+import {
+    FaBook,
+    FaBookReader,
+    FaUndoAlt,
+    FaUserFriends,
+    FaUser
+} from "react-icons/fa";
+import { MdCategory } from "react-icons/md";
+import { TbReportAnalytics } from "react-icons/tb";
+import { IoLibrary } from "react-icons/io5";
 
 function Sidebar(props) {
     const { isShowSidebar } = props;
 
-  
-
     const menuClass = ({ isActive }) =>
-        `flex items-center gap-3 px-4 py-3 w-full rounded-lg text-sm transition-all duration-200 ${
+        `group flex items-center gap-3 px-4 py-3 w-full rounded-xl text-sm transition-all duration-200 ${
             isActive
-                ? "bg-blue-50 text-blue-600 font-semibold"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                ? "bg-gradient-to-r from-violet-600 to-purple-600 text-white font-semibold shadow-lg shadow-purple-900/30"
+                : "text-indigo-100/70 hover:bg-white/10 hover:text-white"
         }`;
 
     const subMenuClass = ({ isActive }) =>
-        `flex items-center gap-3 px-4 py-2.5 w-full rounded-lg text-sm transition-all duration-200 ${
+        `group flex items-center gap-3 px-4 py-2.5 w-full rounded-xl text-sm transition-all duration-200 ${
             isActive
-                ? "bg-blue-50 text-blue-600 font-medium"
-                : "text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                ? "bg-white/10 text-white font-medium"
+                : "text-indigo-100/60 hover:bg-white/10 hover:text-white"
         }`;
 
     return (
-        <div
-            className={`${
+        <aside
+            className={`fixed top-0 left-0 z-40 h-screen w-64 bg-gradient-to-b from-[#17152f] via-[#211d45] to-[#17152f] border-r border-white/5 transition-all duration-300 overflow-hidden ${
                 isShowSidebar
-                    ? "w-60 translate-x-0"
-                    : "w-60 -translate-x-full lg:w-0"
-            } z-30 fixed top-0 left-0 min-h-screen overflow-hidden bg-white border-r border-slate-200 transition-all duration-300`}
+                    ? "translate-x-0"
+                    : "-translate-x-full lg:w-0 lg:-translate-x-full"
+            }`}
         >
-            <div className="h-20 flex items-center px-6 border-b border-slate-100">
+            <div className="h-20 flex items-center px-6 border-b border-white/10">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
-                        <img
-                            src="img/logo.png"
-                            alt="Book Hub"
-                            className="w-8 h-8 object-contain"
-                        />
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                        <IoLibrary className="text-2xl text-white" />
                     </div>
 
                     <div>
-                        <h1 className="text-lg font-bold text-slate-800">
+                        <h1 className="text-lg font-bold text-white tracking-wide">
                             CH-Lib
                         </h1>
-                        <p className="text-[10px] text-slate-400 uppercase tracking-wider">
-                            Library System
+                        <p className="text-[10px] text-indigo-200/60 uppercase tracking-widest">
+                            Library Management
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div className="px-3 py-6 overflow-y-auto h-[calc(100vh-80px)]">
+            <div className="px-4 py-7 overflow-y-auto h-[calc(100vh-80px)] flex flex-col">
 
-                <p className="px-4 mb-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                <p className="px-3 mb-3 text-[10px] font-bold text-indigo-200/40 uppercase tracking-[2px]">
                     Overview
                 </p>
 
-                <ul className="space-y-1">
+                <ul className="space-y-2">
                     <li>
-                        <NavLink to="/" className={menuClass}>
-                            <AiFillHome className="text-lg" />
-                            <span>Home</span>
+                        <NavLink to="/" end className={menuClass}>
+                            <AiFillHome className="text-xl" />
+                            <span>Dashboard</span>
                         </NavLink>
                     </li>
 
                     <li>
                         <NavLink to="/member" className={menuClass}>
                             <FaUserFriends className="text-lg" />
-                            <span>Member</span>
+                            <span>Members</span>
                         </NavLink>
                     </li>
 
                     <li>
                         <NavLink to="/category" className={menuClass}>
-                            <MdCategory className="text-lg" />
-                            <span>Category</span>
+                            <MdCategory className="text-xl" />
+                            <span>Categories</span>
                         </NavLink>
                     </li>
 
                     <li>
                         <NavLink to="/book" className={menuClass}>
                             <FaBook className="text-lg" />
-                            <span>Book</span>
+                            <span>Books</span>
                         </NavLink>
                     </li>
                 </ul>
 
-                <div className="my-6 border-t border-slate-100" />
+                <div className="my-7 border-t border-white/10" />
 
-                <p className="px-4 mb-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                <p className="px-3 mb-3 text-[10px] font-bold text-indigo-200/40 uppercase tracking-[2px]">
                     Library
                 </p>
 
-                <ul className="space-y-1">
+                <ul className="space-y-2">
                     <li>
                         <NavLink to="/borrowing" className={menuClass}>
                             <FaBookReader className="text-lg" />
                             <span>Borrowing</span>
                         </NavLink>
                     </li>
+
                     <li>
                         <NavLink to="/return" className={menuClass}>
-                            <FaUndoAlt  className="text-lg" />
-                            <span>Return</span>
+                            <FaUndoAlt className="text-lg" />
+                            <span>Return Books</span>
                         </NavLink>
                     </li>
                 </ul>
 
-                <p className="px-4 mt-6 mb-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    Reports
+                <div className="my-7 border-t border-white/10" />
+
+                <p className="px-3 mb-3 text-[10px] font-bold text-indigo-200/40 uppercase tracking-[2px]">
+                    Management
                 </p>
 
-                <ul className="space-y-1">
+                <ul className="space-y-2">
                     <li>
                         <NavLink to="/report" className={menuClass}>
-                            <TbReportAnalytics className="text-lg" />
-                            <span>Report</span>
+                            <TbReportAnalytics className="text-xl" />
+                            <span>Reports</span>
                         </NavLink>
                     </li>
+
                     <li>
                         <NavLink to="/user" className={menuClass}>
                             <FaUser className="text-lg" />
-                            <span>User</span>
+                            <span>Users</span>
                         </NavLink>
                     </li>
                 </ul>
+
+                <div className="mt-auto pt-8">
+                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-600/30 to-purple-900/40 border border-white/10 p-4">
+                        <div className="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-purple-500/20 blur-2xl" />
+
+                        <div className="relative">
+                            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center mb-3">
+                                <IoLibrary className="text-2xl text-violet-300" />
+                            </div>
+
+                            <h3 className="text-sm font-semibold text-white">
+                                Digital Library
+                            </h3>
+
+                            <p className="text-xs text-indigo-200/60 mt-1">
+                                Read • Borrow • Learn
+                            </p>
+
+                            <div className="mt-4 h-1 w-full rounded-full bg-white/10">
+                                <div className="h-1 w-2/3 rounded-full bg-gradient-to-r from-violet-400 to-purple-400" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <p className="text-center text-[10px] text-indigo-200/30 mt-5">
+                        CH-Lib © 2026
+                    </p>
+                </div>
             </div>
-        </div>
+        </aside>
     );
 }
 
 export default Sidebar;
-
