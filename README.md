@@ -8,7 +8,7 @@ The application provides an intuitive interface for managing library resources a
 
 **Website:** https://library-management-system-demo-st3q.vercel.app/
 
-**Backend:** https://library-system-backend-p96b.onrender.com
+**Backend:**  https://library-system-demo-backend.onrender.com
 ## Demo Accounts
 
 **Admin**
