@@ -2,6 +2,7 @@ const errorHandler = (err, req , res, next)=>{
     let statusCode = 500
     let errorMessage = 'Server Error'
 
+    console.error("ERROR DETAILS:", err);
     if(err.name === 'ValidationError'){
         const errors = Object.values(err.errors).map(el=>{
             return {
