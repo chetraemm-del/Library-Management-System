@@ -9,6 +9,16 @@ The application provides an intuitive interface for managing library resources a
 **Website:** https://library-management-system-seven-ruby.vercel.app/
 
 **Backend:** https://library-system-backend-p96b.onrender.com
+## Demo Accounts
+
+**Admin**
+- Email: `admin@demo.com`
+- Password: `admindemo@123`
+
+**Librarian**
+- Email: `librarian@demo.com`
+- Password: `Librarian@123`
+
 
 ## ✨ Features
 
@@ -202,4 +212,4 @@ GitHub: https://github.com/chetraemm-del
 
 ---
 
-⭐ If you find this project interesting, feel free to explore the live demo!
+ If you find this project interesting, feel free to explore the live demo!

@@ -6,14 +6,18 @@ import {
   Mail,
   ShieldCheck,
   LockKeyhole,
-  X,
   UserPlus,
   Sparkles,
+  Pencil,
+  Trash2,
+  Save,
 } from "lucide-react";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import Modal from "../components/Modal";
 import { useCurrent } from "../hooks/auth/useCurrent";
 import { useSignup } from "../hooks/auth/useSignup";
+import { useCollection } from "../hooks/useCollection";
 import { useQuery } from "../hooks/useQuery";
 
 const emptyForm = {
@@ -26,11 +30,13 @@ const emptyForm = {
 function User() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [editingUser, setEditingUser] = useState(null);
   const [refetch, setRefetch] = useState(false);
 
   const { data: users, isLoading } = useQuery("user", "", 1, 100, refetch);
   const { data: currentUser } = useCurrent();
   const { signup, isLoading: isCreating } = useSignup();
+  const { update, remove, isLoading: isMutating } = useCollection("user");
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -51,6 +57,48 @@ function User() {
   const closeModal = () => {
     setIsModalOpen(false);
     setForm(emptyForm);
+  };
+
+  const handleEdit = (user) => {
+    setEditingUser(user);
+    setForm({
+      username: user.username || "",
+      email: user.email || "",
+      password: "",
+      role: user.role || "librarian",
+    });
+  };
+
+  const closeEditModal = () => {
+    setEditingUser(null);
+    setForm(emptyForm);
+  };
+
+  const handleUpdate = async (event) => {
+    event.preventDefault();
+    const { password, ...userDetails } = form;
+    const response = await update(
+      password ? { ...userDetails, password } : userDetails,
+      editingUser._id
+    );
+
+    if (response?.success) {
+      closeEditModal();
+      setRefetch((current) => !current);
+      toast.success("User updated successfully!");
+    }
+  };
+
+  const handleDelete = async (user) => {
+    if (!window.confirm(`Are you sure you want to delete ${user.username}?`)) {
+      return;
+    }
+
+    const response = await remove(user._id);
+    if (response?.success) {
+      setRefetch((current) => !current);
+      toast.success("User deleted successfully!");
+    }
   };
 
   return (
@@ -146,13 +194,17 @@ function User() {
                   <th className="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
                     Role
                   </th>
+
+                  <th className="px-6 py-4 text-right text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Actions
+                  </th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-slate-100">
                 {isLoading ? (
                   <tr>
-                    <td colSpan="3" className="px-6 py-16 text-center">
+                    <td colSpan="4" className="px-6 py-16 text-center">
                       <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-violet-100 border-t-violet-600" />
                       <p className="mt-3 text-sm font-medium text-slate-500">
                         Loading users...
@@ -193,11 +245,39 @@ function User() {
                       <td className="px-6 py-4">
                         <RoleBadge role={user.role} />
                       </td>
+
+                      <td className="px-6 py-4">
+                        <div className="flex justify-end gap-2">
+                          {(currentUser?.role === "super" || user.role !== "admin") && (
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(user)}
+                              aria-label={`Edit ${user.username}`}
+                              title="Edit user"
+                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-violet-100 text-violet-600 transition hover:bg-violet-50"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          )}
+                          {(currentUser?.role === "super" || user.role !== "admin") && (
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(user)}
+                              aria-label={`Delete ${user.username}`}
+                              title="Delete user"
+                              className="flex h-9 w-9 items-center justify-center rounded-lg border border-rose-100 text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                              disabled={isMutating}
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="3" className="px-6 py-16 text-center">
+                    <td colSpan="4" className="px-6 py-16 text-center">
                       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-400">
                         <Users size={27} />
                       </div>
@@ -333,6 +413,93 @@ function User() {
                 <>
                   <Plus size={17} />
                   Create User
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(editingUser)}
+        onClose={closeEditModal}
+        title="Update User"
+      >
+        <form onSubmit={handleUpdate} className="space-y-5">
+          <FormField label="Username" icon={UserRound}>
+            <input
+              name="username"
+              value={form.username}
+              onChange={handleChange}
+              placeholder="Enter username"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-50"
+              required
+            />
+          </FormField>
+
+          <FormField label="Email Address" icon={Mail}>
+            <input
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="Enter email address"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-50"
+              required
+            />
+          </FormField>
+
+          <FormField label="New Password (optional)" icon={LockKeyhole}>
+            <input
+              name="password"
+              type="password"
+              minLength="6"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="Leave blank to keep current password"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-50"
+            />
+          </FormField>
+
+          <FormField label="User Role" icon={ShieldCheck}>
+            <select
+              name="role"
+              value={form.role}
+              onChange={handleChange}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-50"
+              required
+            >
+              <option value="librarian">Librarian</option>
+              {currentUser?.role === "super" && (
+                <option value="admin">Admin</option>
+              )}
+            </select>
+          </FormField>
+
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={closeEditModal}
+              disabled={isMutating}
+              className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={isMutating}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-violet-600 to-[#8065d5] px-4 py-3 text-sm font-semibold text-white shadow-md shadow-violet-200 transition hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isMutating ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  Updating...
+                </>
+              ) : (
+                <>
+                  <Save size={17} />
+                  Save Changes
                 </>
               )}
             </button>
