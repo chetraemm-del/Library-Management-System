@@ -6,7 +6,7 @@ The application provides an intuitive interface for managing library resources a
 
 ## 🌐 Live Demo
 
-**Website:** https://library-management-system-seven-ruby.vercel.app/
+**Website:** https://library-management-system-demo-st3q.vercel.app/
 
 **Backend:** https://library-system-backend-p96b.onrender.com
 ## Demo Accounts
