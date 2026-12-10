@@ -124,7 +124,7 @@ function User() {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-xl g-linear-to-r from-violet-600 to-[#8065d5] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition hover:-translate-y-0.5 hover:shadow-violet-300 sm:w-fit"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-linear-to-r from-violet-600 to-[#8065d5] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition hover:-translate-y-0.5 hover:shadow-violet-300 sm:w-fit"
           >
             <Plus size={18} />
             Create User
